@@ -46,7 +46,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 }
 
-/* Кнопка центрирования */
+/* Центрирование */
 
 .location-button{
 
@@ -138,17 +138,19 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 .nav-item.active{color:#b8f36b}
 
-/* Категории */
+/* Общая подложка */
 
 .overlay{
 
-  position:fixed;inset:0;z-index:20;background:#0008;
+  position:fixed;inset:0;z-index:20;background:#0009;
 
-  opacity:0;visibility:hidden;transition:.25s
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s
 
 }
 
 .overlay.open{opacity:1;visibility:visible}
+
+/* Панель категорий */
 
 .category-sheet{
 
@@ -160,7 +162,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
   border-top:1px solid #344034;
 
-  transform:translateY(100%);transition:transform .3s ease
+  transform:translateY(110%);transition:transform .3s ease;
+
+  touch-action:pan-y
 
 }
 
@@ -206,7 +210,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 .category-item span{font-size:22px}
 
-/* Метка PURESHINE */
+/* Метка на карте */
 
 .business-marker{
 
@@ -232,7 +236,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 }
 
-/* Компактная карточка */
+/* Маленькая карточка */
 
 .business-card{
 
@@ -246,15 +250,31 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
   box-shadow:0 12px 40px #0009;
 
-  transform:translateY(150%);transition:transform .32s ease;
+  max-height:calc(100dvh - 120px);
 
-  max-height:calc(100dvh - 100px)
+  opacity:0;visibility:hidden;pointer-events:none;
+
+  transform:translateY(calc(100% + 35px));
+
+  transition:transform .3s ease,opacity .25s,visibility .25s
 
 }
 
-.business-card.visible{transform:translateY(0)}
+.business-card.visible{
 
-.card-compact{display:flex;gap:13px;padding:12px;align-items:center}
+  opacity:1;visibility:visible;pointer-events:auto;
+
+  transform:translateY(0)
+
+}
+
+.card-compact{
+
+  position:relative;display:flex;gap:13px;padding:12px;
+
+  align-items:center;min-height:118px;cursor:pointer
+
+}
 
 .compact-photo{
 
@@ -264,7 +284,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 }
 
-.compact-info{min-width:0;flex:1}
+.compact-info{min-width:0;flex:1;padding-right:25px}
 
 .business-kicker{
 
@@ -274,45 +294,59 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 }
 
-.business-name{font-size:18px;font-weight:850;margin-bottom:5px}
+.business-name{font-size:17px;font-weight:850;margin-bottom:5px}
 
 .business-subtitle{font-size:12px;color:#aab5a8;line-height:1.4}
 
-.card-open{
+/* Избранное */
 
-  margin-top:10px;padding:9px 13px;border:0;border-radius:10px;
+.favorite-star{
 
-  background:#b8f36b;color:#14200d;font-size:12px;font-weight:800
+  position:absolute;right:12px;top:12px;
 
-}
+  width:35px;height:35px;border:1px solid #45513f;
 
-.card-close{
+  border-radius:12px;background:#29352b;color:#aab5a8;
 
-  position:absolute;right:10px;top:10px;width:29px;height:29px;
+  font-size:21px;display:flex;align-items:center;justify-content:center;
 
-  border:0;border-radius:50%;background:#29352b;color:white;
-
-  font-size:17px;z-index:2
+  z-index:2
 
 }
+
+.favorite-star.active{color:#b8f36b;border-color:#b8f36b}
 
 /* Полная карточка */
 
 .detail-view{
 
-  display:none;position:fixed;inset:0;z-index:30;
+  display:block;position:fixed;inset:0;z-index:30;
 
-  background:#111912;overflow-y:auto;
+  background:#111912;overflow-y:auto;overscroll-behavior:contain;
 
-  padding-bottom:calc(28px + env(safe-area-inset-bottom))
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+
+  opacity:0;visibility:hidden;pointer-events:none;
+
+  transform:translateY(35px);
+
+  transition:opacity .25s,transform .3s,visibility .25s
 
 }
 
-.detail-view.open{display:block}
+.detail-view.open{
+
+  opacity:1;visibility:visible;pointer-events:auto;
+
+  transform:translateY(0)
+
+}
 
 .detail-top{
 
-  height:310px;position:relative;background:#202923
+  height:310px;position:relative;background:#202923;
+
+  touch-action:pan-y
 
 }
 
@@ -322,7 +356,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
   content:"";position:absolute;inset:0;
 
-  background:linear-gradient(180deg,#0005 0%,transparent 35%,#111912 100%)
+  background:linear-gradient(180deg,#0005 0%,transparent 35%,#111912 100%);
+
+  pointer-events:none
 
 }
 
@@ -370,23 +406,53 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 .service-row span:last-child{color:#b8f36b;font-size:12px}
 
-.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Лента фотографий */
 
-.photo-tile{position:relative;border-radius:14px;overflow:hidden;background:#29352b}
+.photo-strip{
 
-.photo-tile img{width:100%;height:135px;object-fit:cover;display:block}
+  display:flex;gap:11px;overflow-x:auto;
+
+  scroll-snap-type:x mandatory;
+
+  -webkit-overflow-scrolling:touch;
+
+  scrollbar-width:none;padding-bottom:5px
+
+}
+
+.photo-strip::-webkit-scrollbar{display:none}
+
+.photo-tile{
+
+  flex:0 0 78%;max-width:310px;
+
+  position:relative;border-radius:15px;overflow:hidden;
+
+  background:#29352b;scroll-snap-align:start
+
+}
+
+.photo-tile img{
+
+  width:100%;height:190px;object-fit:cover;display:block
+
+}
 
 .photo-caption{
 
-  position:absolute;bottom:0;left:0;right:0;padding:20px 10px 9px;
+  position:absolute;bottom:0;left:0;right:0;padding:25px 12px 11px;
 
-  font-size:11px;font-weight:800;
+  font-size:12px;font-weight:800;
 
   background:linear-gradient(transparent,#000b);color:white
 
 }
 
+.gallery-hint{font-size:11px;color:#849181;margin-top:8px}
+
 .demo-note{font-size:11px;color:#8f9b8d;line-height:1.5;margin-top:10px}
+
+/* Контакты */
 
 .contact-buttons{display:flex;gap:10px;margin-top:20px}
 
@@ -404,6 +470,26 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 .address-note{font-size:12px;color:#9eaa9c;line-height:1.5;margin-top:14px}
 
+/* Всплывающее сообщение */
+
+.toast{
+
+  position:fixed;left:50%;bottom:calc(185px + env(safe-area-inset-bottom));
+
+  transform:translate(-50%,15px);opacity:0;visibility:hidden;
+
+  background:#202a23;border:1px solid #45513f;color:#f3f5ef;
+
+  border-radius:13px;padding:12px 17px;font-size:12px;
+
+  z-index:50;transition:.2s;white-space:nowrap;
+
+  box-shadow:0 6px 25px #0008
+
+}
+
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
 @media(max-height:700px){
 
   .location-button{bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -413,6 +499,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   .search-box,.category-button{height:50px}
 
   .detail-top{height:245px}
+
+  .photo-tile img{height:155px}
 
 }
 
@@ -446,23 +534,39 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
   <nav class="nav-bar">
 
-    <button class="nav-item active" data-tab="map"><span class="nav-icon">⌖</span><span>Карта</span></button>
+    <button class="nav-item active" data-tab="map">
 
-    <button class="nav-item" data-tab="favorites"><span class="nav-icon">♡</span><span>Избранное</span></button>
+      <span class="nav-icon">⌖</span><span>Карта</span>
 
-    <button class="nav-item" data-tab="add"><span class="nav-icon">＋</span><span>Добавить</span></button>
+    </button>
 
-    <button class="nav-item" data-tab="profile"><span class="nav-icon">◉</span><span>Профиль</span></button>
+    <button class="nav-item" data-tab="favorites">
+
+      <span class="nav-icon">♡</span><span>Избранное</span>
+
+    </button>
+
+    <button class="nav-item" data-tab="add">
+
+      <span class="nav-icon">＋</span><span>Добавить</span>
+
+    </button>
+
+    <button class="nav-item" data-tab="profile">
+
+      <span class="nav-icon">◉</span><span>Профиль</span>
+
+    </button>
 
   </nav>
 
 </div>
 
-<!-- Панель категорий -->
+<!-- Категории -->
 
 <div class="overlay" id="categoryOverlay">
 
-  <div class="category-sheet">
+  <div class="category-sheet" id="categorySheet">
 
     <div class="sheet-handle"></div>
 
@@ -494,19 +598,19 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 </div>
 
-<!-- Компактная карточка PURESHINE -->
+<!-- Маленькая карточка -->
 
 <div class="business-card" id="businessCard">
 
-  <button class="card-close" id="closeCard">×</button>
+  <div class="card-compact" id="compactCard" role="button" tabindex="0"
 
-  <div class="card-compact">
+       aria-label="Открыть PURESHINE detailing">
 
     <img class="compact-photo"
 
       src="https://images.unsplash.com/photo-1708063785687-53f175935774?auto=format&fit=crop&w=700&q=80"
 
-      alt="Интерьер BMW">
+      alt="Интерьер автомобиля">
 
     <div class="compact-info">
 
@@ -516,27 +620,27 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
       <div class="business-subtitle">Химчистка и детейлинг интерьера автомобилей</div>
 
-      <button class="card-open" id="openDetails">Подробнее ↗</button>
-
     </div>
 
   </div>
 
+  <button class="favorite-star" id="favoriteStar" aria-label="Добавить в избранное">☆</button>
+
 </div>
 
-<!-- Полная карточка -->
+<!-- Большая карточка -->
 
 <div class="detail-view" id="detailView">
 
-  <div class="detail-top">
+  <div class="detail-top" id="detailTop">
 
     <img class="detail-hero"
 
       src="https://images.unsplash.com/photo-1708063785687-53f175935774?auto=format&fit=crop&w=1400&q=85"
 
-      alt="Демонстрационное фото интерьера BMW">
+      alt="Демонстрационное фото интерьера">
 
-    <button class="detail-back" id="backToMap">‹</button>
+    <button class="detail-back" id="backToMap" aria-label="Назад">‹</button>
 
   </div>
 
@@ -574,37 +678,63 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
       <div class="section-title">Примеры и процесс</div>
 
-      <div class="photo-grid">
+      <div class="photo-strip">
 
         <div class="photo-tile">
 
-          <img
+          <img src="https://images.unsplash.com/photo-1708063785687-53f175935774?auto=format&fit=crop&w=900&q=80" alt="Интерьер автомобиля">
 
-            src="https://images.unsplash.com/photo-1708063785687-53f175935774?auto=format&fit=crop&w=800&q=80"
-
-            alt="Демонстрационный интерьер BMW">
-
-          <div class="photo-caption">Интерьер BMW</div>
+          <div class="photo-caption">Интерьер автомобиля</div>
 
         </div>
 
         <div class="photo-tile">
 
-          <img
+          <img src="https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=900&q=80" alt="Детали салона">
 
-            src="https://images.unsplash.com/photo-1771491237209-b89bc7290588?auto=format&fit=crop&w=800&q=80"
+          <div class="photo-caption">Детали салона</div>
 
-            alt="Демонстрация процесса чистки">
+        </div>
 
-          <div class="photo-caption">Процесс детейлинга</div>
+        <div class="photo-tile">
+
+          <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80" alt="Автомобиль">
+
+          <div class="photo-caption">Автомобиль</div>
+
+        </div>
+
+        <div class="photo-tile">
+
+          <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" alt="Салон автомобиля">
+
+          <div class="photo-caption">Салон автомобиля</div>
+
+        </div>
+
+        <div class="photo-tile">
+
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" alt="Porsche">
+
+          <div class="photo-caption">Автомобильный интерьер</div>
+
+        </div>
+
+        <div class="photo-tile">
+
+          <img src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=80" alt="Автомобиль">
+
+          <div class="photo-caption">Детейлинг и уход</div>
 
         </div>
 
       </div>
 
+      <div class="gallery-hint">Проведи пальцем влево, чтобы посмотреть остальные фотографии →</div>
+
       <div class="demo-note">
 
-        Демонстрационные фотографии из Unsplash. Это не фотографии выполненных работ PURESHINE.
+        Демонстрационные фотографии. Это не реальные работы PURESHINE.
 
         Позже заменим их настоящими снимками.
 
@@ -644,43 +774,73 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script type="module">
 
 import * as maplibregl from
 
 'https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
 
-const minsk = [27.5618, 53.9023];
+const minsk = [27.5618,53.9023];
 
-const pureShineLocation = [27.548493, 53.864034];
+const pureShineLocation = [27.548493,53.864034];
 
 const map = new maplibregl.Map({
 
-  container: 'map',
+  container:'map',
 
-  style: 'https://tiles.openfreemap.org/styles/dark',
+  style:'https://tiles.openfreemap.org/styles/dark',
 
-  center: minsk,
+  center:minsk,
 
-  zoom: 12,
+  zoom:12,
 
-  attributionControl: true
-
-});
-
-/* Кнопка возврата к Минску */
-
-document.getElementById('centerMap').addEventListener('click', () => {
-
-  map.flyTo({center:minsk, zoom:12, speed:1.2});
+  attributionControl:true
 
 });
-
-/* Карточка предпринимателя */
 
 const businessCard = document.getElementById('businessCard');
 
 const detailView = document.getElementById('detailView');
+
+const overlay = document.getElementById('categoryOverlay');
+
+const favoriteStar = document.getElementById('favoriteStar');
+
+const toast = document.getElementById('toast');
+
+let isFavorite = false;
+
+try {
+
+  isFavorite = localStorage.getItem('minskly-pureshine-favorite') === 'true';
+
+} catch(e) {}
+
+function updateFavorite(){
+
+  favoriteStar.classList.toggle('active',isFavorite);
+
+  favoriteStar.textContent = isFavorite ? '★' : '☆';
+
+  favoriteStar.setAttribute('aria-label',
+
+    isFavorite ? 'Убрать из избранного' : 'Добавить в избранное');
+
+}
+
+function showToast(message){
+
+  toast.textContent = message;
+
+  toast.classList.add('show');
+
+  clearTimeout(showToast.timer);
+
+  showToast.timer = setTimeout(()=>toast.classList.remove('show'),2100);
+
+}
 
 function showBusinessCard(){
 
@@ -692,27 +852,79 @@ function hideBusinessCard(){
 
   businessCard.classList.remove('visible');
 
+}
+
+function closeDetails(){
+
   detailView.classList.remove('open');
 
 }
 
-document.getElementById('closeCard').addEventListener('click', hideBusinessCard);
+function closeCategories(){
 
-document.getElementById('openDetails').addEventListener('click', () => {
+  overlay.classList.remove('open');
+
+}
+
+updateFavorite();
+
+/* Центр карты */
+
+document.getElementById('centerMap').addEventListener('click',()=>{
+
+  map.flyTo({center:minsk,zoom:12,speed:1.2});
+
+});
+
+/* Открытие и закрытие карточки */
+
+function openDetails(){
 
   detailView.classList.add('open');
 
+}
+
+const compactCard = document.getElementById('compactCard');
+
+compactCard.addEventListener('click',openDetails);
+
+compactCard.addEventListener('keydown',event=>{
+
+  if(event.key === 'Enter' || event.key === ' '){
+
+    event.preventDefault();
+
+    openDetails();
+
+  }
+
 });
 
-document.getElementById('backToMap').addEventListener('click', () => {
+document.getElementById('backToMap').addEventListener('click',closeDetails);
 
-  detailView.classList.remove('open');
+/* Избранное */
+
+favoriteStar.addEventListener('click',event=>{
+
+  event.stopPropagation();
+
+  isFavorite = !isFavorite;
+
+  try {
+
+    localStorage.setItem('minskly-pureshine-favorite',String(isFavorite));
+
+  } catch(e) {}
+
+  updateFavorite();
+
+  showToast(isFavorite ? 'Добавлено в избранное ★' : 'Удалено из избранного');
 
 });
 
-/* Создаём метку PURESHINE после загрузки карты */
+/* Метка на карте */
 
-map.on('load', () => {
+map.on('load',()=>{
 
   const markerElement = document.createElement('div');
 
@@ -720,9 +932,9 @@ map.on('load', () => {
 
   markerElement.textContent = 'PS';
 
-  markerElement.setAttribute('aria-label', 'PURESHINE detailing');
+  markerElement.setAttribute('aria-label','PURESHINE detailing');
 
-  markerElement.addEventListener('click', () => {
+  markerElement.addEventListener('click',()=>{
 
     map.flyTo({
 
@@ -746,41 +958,31 @@ map.on('load', () => {
 
     anchor:'bottom'
 
-  })
-
-  .setLngLat(pureShineLocation)
-
-  .addTo(map);
+  }).setLngLat(pureShineLocation).addTo(map);
 
 });
 
 /* Категории */
 
-const overlay = document.getElementById('categoryOverlay');
-
-document.getElementById('openCategories').addEventListener('click', () => {
+document.getElementById('openCategories').addEventListener('click',()=>{
 
   overlay.classList.add('open');
 
 });
 
-document.getElementById('closeCategories').addEventListener('click', () => {
+document.getElementById('closeCategories').addEventListener('click',closeCategories);
 
-  overlay.classList.remove('open');
+overlay.addEventListener('click',event=>{
 
-});
-
-overlay.addEventListener('click', event => {
-
-  if(event.target === overlay) overlay.classList.remove('open');
+  if(event.target === overlay) closeCategories();
 
 });
 
-document.querySelectorAll('.category-item').forEach(button => {
+document.querySelectorAll('.category-item').forEach(button=>{
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click',()=>{
 
-    document.querySelectorAll('.category-item').forEach(item => {
+    document.querySelectorAll('.category-item').forEach(item=>{
 
       item.classList.remove('selected');
 
@@ -788,25 +990,125 @@ document.querySelectorAll('.category-item').forEach(button => {
 
     button.classList.add('selected');
 
-    overlay.classList.remove('open');
+    closeCategories();
 
   });
 
 });
 
-/* Нижняя навигация — пока визуальное переключение */
+/* Свайп вниз для закрытия панелей */
 
-document.querySelectorAll('.nav-item').forEach(button => {
+function addSwipeDown(element,onClose){
 
-  button.addEventListener('click', () => {
+  let startY = 0;
 
-    document.querySelectorAll('.nav-item').forEach(item => {
+  let startX = 0;
+
+  element.addEventListener('touchstart',event=>{
+
+    if(!event.touches.length) return;
+
+    startY = event.touches[0].clientY;
+
+    startX = event.touches[0].clientX;
+
+  },{passive:true});
+
+  element.addEventListener('touchend',event=>{
+
+    if(!event.changedTouches.length) return;
+
+    const deltaY = event.changedTouches[0].clientY - startY;
+
+    const deltaX = event.changedTouches[0].clientX - startX;
+
+    if(deltaY > 85 && Math.abs(deltaY) > Math.abs(deltaX)*1.25){
+
+      onClose();
+
+    }
+
+  },{passive:true});
+
+}
+
+addSwipeDown(document.getElementById('categorySheet'),closeCategories);
+
+addSwipeDown(document.getElementById('detailTop'),closeDetails);
+
+addSwipeDown(businessCard,hideBusinessCard);
+
+/* Навигация */
+
+document.querySelectorAll('.nav-item').forEach(button=>{
+
+  button.addEventListener('click',()=>{
+
+    document.querySelectorAll('.nav-item').forEach(item=>{
 
       item.classList.remove('active');
 
     });
 
     button.classList.add('active');
+
+    const tab = button.dataset.tab;
+
+    if(tab === 'map'){
+
+      closeDetails();
+
+      closeCategories();
+
+      return;
+
+    }
+
+    if(tab === 'favorites'){
+
+      closeDetails();
+
+      if(isFavorite){
+
+        map.flyTo({
+
+          center:pureShineLocation,
+
+          zoom:15,
+
+          speed:1.1,
+
+          offset:[0,-100]
+
+        });
+
+        showBusinessCard();
+
+      } else {
+
+        hideBusinessCard();
+
+        showToast('В избранном пока ничего нет');
+
+      }
+
+      return;
+
+    }
+
+    if(tab === 'add'){
+
+      showToast('Добавление предпринимателей скоро появится');
+
+      return;
+
+    }
+
+    if(tab === 'profile'){
+
+      showToast('Личный кабинет появится позже');
+
+    }
 
   });
 
