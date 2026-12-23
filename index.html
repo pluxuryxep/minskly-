@@ -939,6 +939,99 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 </button>
 </div>
+  <div class="business-panel" id="businessPanel">
+
+  <button class="auth-back" id="businessBack">‹</button>
+
+  <div class="auth-title">Добавить бизнес</div>
+
+  <div class="auth-subtitle">
+
+    Расскажи о своём деле. После отправки заявка попадёт на модерацию MINSKLY.
+
+  </div>
+
+  <input class="auth-input" id="businessName"
+
+    placeholder="Название бизнеса">
+
+  <select class="auth-input" id="businessCategory">
+
+    <option value="">Выбери категорию</option>
+
+    <option value="Авто">Авто</option>
+
+    <option value="Дом">Дом</option>
+
+    <option value="Красота">Красота</option>
+
+    <option value="Еда">Еда</option>
+
+    <option value="Другое">Другое</option>
+
+  </select>
+
+  <textarea class="auth-input" id="businessDescription"
+
+    placeholder="Описание бизнеса"
+
+    rows="4"></textarea>
+
+  <input class="auth-input" id="businessAddress"
+
+    placeholder="Адрес или район">
+
+  <input class="auth-input" id="businessLatitude"
+
+    type="number" step="any" placeholder="Широта (latitude)">
+
+  <input class="auth-input" id="businessLongitude"
+
+    type="number" step="any" placeholder="Долгота (longitude)">
+
+  <input class="auth-input" id="businessPhone"
+
+    type="tel" placeholder="Номер телефона">
+
+  <input class="auth-input" id="businessInstagram"
+
+    placeholder="Ссылка на Instagram">
+
+  <div class="auth-subtitle">
+
+    Фотографии бизнеса — до 10 штук
+
+  </div>
+
+  <input
+
+    class="auth-input"
+
+    id="businessPhotos"
+
+    type="file"
+
+    accept="image/*"
+
+    multiple
+
+  >
+
+  <div class="auth-message" id="businessPhotoMessage">
+
+    Выбери фотографии из галереи телефона.
+
+  </div>
+
+  <button class="auth-submit" id="businessSend">
+
+    Отправить на модерацию
+
+  </button>
+
+  <div class="auth-message" id="businessMessage"></div>
+
+</div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
