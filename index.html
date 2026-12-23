@@ -604,7 +604,48 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   color: #f3f5ef;
   font-size: 14px;
 }
+/* Форма добавления бизнеса */
 
+.business-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #111912;
+  padding: calc(35px + env(safe-area-inset-top)) 22px 30px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: .25s;
+}
+
+.business-panel.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.business-panel textarea {
+  min-height: 110px;
+  padding-top: 15px;
+  resize: vertical;
+}
+
+.business-panel input[type="file"] {
+  height: auto;
+  min-height: 54px;
+  padding: 14px;
+  color: #b8f36b;
+}
+
+.business-panel select {
+  color: white;
+}
+
+.business-panel select option {
+  background: #202a23;
+  color: white;
+}
 </style>
 
 </head>
