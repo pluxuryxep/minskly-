@@ -1121,12 +1121,9 @@ async function loadBusinesses() {
     }
 
   } catch (error) {
-
-    console.error('Ошибка загрузки MINSKLY:', error);
-
-    showToast('Не удалось загрузить предпринимателей');
-
-  }
+  console.error('Ошибка загрузки MINSKLY:', error);
+  alert('ОШИБКА MINSKLY:\n' + error.message);
+}
 
 }
 
