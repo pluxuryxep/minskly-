@@ -1483,7 +1483,7 @@ const authSubmit = document.getElementById('authSubmit');
 const authSwitch = document.getElementById('authSwitch');
 const authMessage = document.getElementById('authMessage');
 const authLogout = document.getElementById('authLogout');
-
+const businessAddButton = document.getElementById('businessAddButton');
 let authMode = 'login';
 let currentUser = null;
 
@@ -1500,6 +1500,7 @@ function updateAuthPanel() {
     authSubmit.style.display = 'none';
     authSwitch.style.display = 'none';
     authLogout.style.display = 'block';
+    businessAddButton.style.display = 'block';
     showAuthMessage('Аккаунт успешно подключён.');
   } else {
     authTitle.textContent =
@@ -1515,6 +1516,7 @@ function updateAuthPanel() {
     authSubmit.style.display = 'block';
     authSwitch.style.display = 'block';
     authLogout.style.display = 'none';
+    businessAddButton.style.display = 'none';
 
     authSubmit.textContent =
       authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
