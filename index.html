@@ -1618,6 +1618,17 @@ const authSwitch = document.getElementById('authSwitch');
 const authMessage = document.getElementById('authMessage');
 const authLogout = document.getElementById('authLogout');
 const businessAddButton = document.getElementById('businessAddButton');
+  const businessPanel = document.getElementById('businessPanel');
+
+businessAddButton.addEventListener('click', () => {
+  authPanel.classList.remove('open');
+  businessPanel.classList.add('open');
+});
+
+document.getElementById('businessBack').addEventListener('click', () => {
+  businessPanel.classList.remove('open');
+  authPanel.classList.add('open');
+});
 let authMode = 'login';
 let currentUser = null;
 
