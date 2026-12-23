@@ -1613,105 +1613,91 @@ document.querySelectorAll('.nav-item').forEach(button => {
 
 map.on('load', loadBusinesses);
 
-/* Личный кабинет MINSKLY */
+/* Навигация */
 
-.auth-panel {
-  position:fixed;
-  inset:0;
-  z-index:40;
-  background:#111912;
-  padding:calc(35px + env(safe-area-inset-top)) 22px 30px;
-  overflow-y:auto;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:.25s;
+document.querySelectorAll('.nav-item').forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+
+      item.classList.remove('active');
+
+    });
+
+    button.classList.add('active');
+
+    const tab = button.dataset.tab;
+
+    if (tab === 'map') {
+
+      closeDetails();
+
+      closeCategories();
+
+      return;
+
+    }
+
+    if (tab === 'favorites') {
+
+      closeDetails();
+
+      const favorite = businesses.find(business =>
+
+        localStorage.getItem('minskly-favorite-' + business.id) === 'true'
+
+      );
+
+      if (favorite) {
+
+        map.flyTo({
+
+          center: [favorite.longitude, favorite.latitude],
+
+          zoom: 15,
+
+          speed: 1.1,
+
+          offset: [0, -100]
+
+        });
+
+        showBusinessCard(favorite);
+
+      } else {
+
+        hideBusinessCard();
+
+        showToast('В избранном пока ничего нет');
+
+      }
+
+      return;
+
+    }
+
+    if (tab === 'add') {
+
+      showToast('Добавление предпринимателей скоро появится');
+
+      return;
+
+    }
+
+    if (tab === 'profile') {
+  openAuthPanel();
+  return;
 }
 
-.auth-panel.open {
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-}
+  });
 
-.auth-back {
-  width:42px;
-  height:42px;
-  border:1px solid #39483a;
-  border-radius:14px;
-  background:#202a23;
-  color:white;
-  font-size:23px;
-}
+});
 
-.auth-title {
-  font-size:29px;
-  font-weight:900;
-  margin:35px 0 8px;
-}
+/* Запуск */
 
-.auth-subtitle {
-  color:#9eaa9c;
-  font-size:14px;
-  line-height:1.5;
-  margin-bottom:30px;
-}
+map.on('load', loadBusinesses);
 
-.auth-input {
-  width:100%;
-  height:54px;
-  margin-bottom:13px;
-  padding:0 16px;
-  border:1px solid #39483a;
-  border-radius:14px;
-  background:#202a23;
-  color:white;
-  font-size:15px;
-  outline:none;
-}
-
-.auth-input:focus {
-  border-color:#b8f36b;
-}
-
-.auth-submit {
-  width:100%;
-  height:54px;
-  border:0;
-  border-radius:14px;
-  background:#b8f36b;
-  color:#14200d;
-  font-size:15px;
-  font-weight:900;
-  margin-top:8px;
-}
-
-.auth-switch {
-  width:100%;
-  padding:17px 5px;
-  border:0;
-  background:transparent;
-  color:#b8f36b;
-  font-size:14px;
-}
-
-.auth-message {
-  color:#b8f36b;
-  font-size:13px;
-  line-height:1.5;
-  margin-top:16px;
-}
-
-.auth-logout {
-  width:100%;
-  height:50px;
-  margin-top:20px;
-  border:1px solid #45513f;
-  border-radius:14px;
-  background:#202a23;
-  color:#f3f5ef;
-  font-size:14px;
-}
 
 </script>
 </body>
