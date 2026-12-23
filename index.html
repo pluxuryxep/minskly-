@@ -1601,7 +1601,8 @@ document.querySelectorAll('.nav-item').forEach(button => {
     }
 
     if (tab === 'profile') {
-  openAuthPanel();
+  authPanel.classList.add('open');
+  refreshAuth();
   return;
 }
 
