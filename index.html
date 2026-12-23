@@ -841,13 +841,20 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 import * as maplibregl from
 
 'https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
-
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
 /* ПОДКЛЮЧЕНИЕ SUPABASE */
 
 const SUPABASE_URL = 'https://flhkfnvubjluodpwnnpz.supabase.co';
 
 const SUPABASE_KEY = 'sb_publishable_UJChMcjs5GWx1eClyIH-CA_1k5vcYfN';
-
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
 const minsk = [27.5618,53.9023];
 
 const map = new maplibregl.Map({
@@ -1361,6 +1368,167 @@ addSwipeDown(
 
 addSwipeDown(businessCard, hideBusinessCard);
 
+/* Личный кабинет и авторизация */
+
+const authPanel = document.getElementById('authPanel');
+const authTitle = document.getElementById('authTitle');
+const authSubtitle = document.getElementById('authSubtitle');
+const authEmail = document.getElementById('authEmail');
+const authPassword = document.getElementById('authPassword');
+const authSubmit = document.getElementById('authSubmit');
+const authSwitch = document.getElementById('authSwitch');
+const authMessage = document.getElementById('authMessage');
+const authLogout = document.getElementById('authLogout');
+
+let authMode = 'login';
+let currentUser = null;
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+function updateAuthPanel() {
+  if (currentUser) {
+    authTitle.textContent = 'Твой MINSKLY';
+    authSubtitle.textContent = 'Ты вошёл как ' + currentUser.email;
+    authEmail.style.display = 'none';
+    authPassword.style.display = 'none';
+    authSubmit.style.display = 'none';
+    authSwitch.style.display = 'none';
+    authLogout.style.display = 'block';
+    showAuthMessage('Аккаунт успешно подключён.');
+  } else {
+    authTitle.textContent =
+      authMode === 'login' ? 'С возвращением!' : 'Создай аккаунт';
+
+    authSubtitle.textContent =
+      authMode === 'login'
+        ? 'Войди в свой аккаунт MINSKLY.'
+        : 'Зарегистрируйся как предприниматель MINSKLY.';
+
+    authEmail.style.display = 'block';
+    authPassword.style.display = 'block';
+    authSubmit.style.display = 'block';
+    authSwitch.style.display = 'block';
+    authLogout.style.display = 'none';
+
+    authSubmit.textContent =
+      authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
+
+    authSwitch.textContent =
+      authMode === 'login'
+        ? 'Нет аккаунта? Зарегистрироваться'
+        : 'Уже есть аккаунт? Войти';
+  }
+}
+
+async function refreshAuth() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+  updateAuthPanel();
+}
+
+function openAuthPanel() {
+  authPanel.classList.add('open');
+  showAuthMessage('');
+  refreshAuth();
+}
+
+document.getElementById('authBack').addEventListener('click', () => {
+  authPanel.classList.remove('open');
+});
+
+authSwitch.addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  showAuthMessage('');
+  updateAuthPanel();
+});
+
+authSubmit.addEventListener('click', async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || !password) {
+    showAuthMessage('Заполни электронную почту и пароль.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthMessage('Пароль должен содержать минимум 6 символов.');
+    return;
+  }
+
+  authSubmit.disabled = true;
+  authSubmit.textContent = 'Подожди...';
+  showAuthMessage('');
+
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: 'https://pluxuryxep.github.io/minskly-/'
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        currentUser = data.session.user;
+        updateAuthPanel();
+      } else {
+        showAuthMessage(
+          'Аккаунт создан! Проверь почту и перейди по ссылке подтверждения.'
+        );
+      }
+    } else {
+      const { data, error } =
+        await supabase.auth.signInWithPassword({ email, password });
+
+      if (error) throw error;
+
+      currentUser = data.user;
+      updateAuthPanel();
+    }
+  } catch (error) {
+    showAuthMessage('Ошибка: ' + error.message);
+  } finally {
+    authSubmit.disabled = false;
+    authSubmit.textContent =
+      authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
+  }
+});
+
+authLogout.addEventListener('click', async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    showAuthMessage('Ошибка выхода: ' + error.message);
+    return;
+  }
+
+  currentUser = null;
+  authMode = 'login';
+  authEmail.value = '';
+  authPassword.value = '';
+  updateAuthPanel();
+  showAuthMessage('Ты вышел из аккаунта.');
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
+  updateAuthPanel();
+});
+
+refreshAuth();
+
 /* Навигация */
 
 document.querySelectorAll('.nav-item').forEach(button => {
@@ -1434,10 +1602,9 @@ document.querySelectorAll('.nav-item').forEach(button => {
     }
 
     if (tab === 'profile') {
-
-      showToast('Личный кабинет появится позже');
-
-    }
+  openAuthPanel();
+  return;
+}
 
   });
 
