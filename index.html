@@ -1808,11 +1808,13 @@ supabase.auth.onAuthStateChange((_event, session) => {
 });
 
 refreshAuth();
+
 const businessPhotos = document.getElementById('businessPhotos');
 const businessPhotoMessage = document.getElementById('businessPhotoMessage');
 const businessPhotoPreview = document.getElementById('businessPhotoPreview');
 
 let selectedBusinessPhotos = [];
+let photoPreviewUrls = [];
 
 function renderBusinessPhotos() {
   photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
@@ -1874,12 +1876,6 @@ businessPhotos.addEventListener('change', () => {
   businessPhotos.value = '';
 
   renderBusinessPhotos();
-});
-
-  businessPhotoMessage.textContent =
-    files.length
-      ? 'Выбрано фотографий: ' + files.length + ' из 10.'
-      : 'Выбери фотографии из галереи телефона.';
 });
 
 
