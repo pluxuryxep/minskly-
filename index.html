@@ -646,6 +646,20 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   background: #202a23;
   color: white;
 }
+  .photo-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 12px 0 20px;
+}
+
+.photo-preview img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #39483a;
+}
 </style>
 
 </head>
@@ -1055,7 +1069,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   <div class="auth-message" id="businessPhotoMessage">
 
     Выбери фотографии из галереи телефона.
-
+<div id="businessPhotoPreview" class="photo-preview"></div>
   </div>
 
   <button class="auth-submit" id="businessSend">
@@ -1773,7 +1787,53 @@ supabase.auth.onAuthStateChange((_event, session) => {
 });
 
 refreshAuth();
+const businessPhotos = document.getElementById('businessPhotos');
+const businessPhotoMessage = document.getElementById('businessPhotoMessage');
+const businessPhotoPreview = document.getElementById('businessPhotoPreview');
 
+let photoPreviewUrls = [];
+
+businessPhotos.addEventListener('change', () => {
+  const files = Array.from(businessPhotos.files);
+
+  photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+  photoPreviewUrls = [];
+  businessPhotoPreview.innerHTML = '';
+
+  if (files.length > 10) {
+    businessPhotos.value = '';
+    businessPhotoMessage.textContent = 'Можно выбрать максимум 10 фотографий.';
+    return;
+  }
+
+  const invalidFile = files.find(file =>
+    !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+    file.size > 5 * 1024 * 1024
+  );
+
+  if (invalidFile) {
+    businessPhotos.value = '';
+    businessPhotoMessage.textContent =
+      'Используй JPG, PNG или WEBP. Размер одного фото — до 5 МБ.';
+    return;
+  }
+
+  files.forEach(file => {
+    const url = URL.createObjectURL(file);
+    photoPreviewUrls.push(url);
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Фото бизнеса';
+
+    businessPhotoPreview.appendChild(img);
+  });
+
+  businessPhotoMessage.textContent =
+    files.length
+      ? 'Выбрано фотографий: ' + files.length + ' из 10.'
+      : 'Выбери фотографии из галереи телефона.';
+});
 
 
 /* Навигация */
