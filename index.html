@@ -660,6 +660,27 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   border-radius: 12px;
   border: 1px solid #39483a;
 }
+  .photo-preview-item {
+  position: relative;
+}
+
+.photo-preview-item img {
+  display: block;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 27px;
+  height: 27px;
+  border: none;
+  border-radius: 50%;
+  background: #111912;
+  color: white;
+  font-size: 21px;
+  line-height: 1;
+}
 </style>
 
 </head>
@@ -1791,43 +1812,69 @@ const businessPhotos = document.getElementById('businessPhotos');
 const businessPhotoMessage = document.getElementById('businessPhotoMessage');
 const businessPhotoPreview = document.getElementById('businessPhotoPreview');
 
-let photoPreviewUrls = [];
+let selectedBusinessPhotos = [];
 
-businessPhotos.addEventListener('change', () => {
-  const files = Array.from(businessPhotos.files);
-
+function renderBusinessPhotos() {
   photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
   photoPreviewUrls = [];
   businessPhotoPreview.innerHTML = '';
 
-  if (files.length > 10) {
-    businessPhotos.value = '';
-    businessPhotoMessage.textContent = 'Можно выбрать максимум 10 фотографий.';
-    return;
-  }
+  selectedBusinessPhotos.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    photoPreviewUrls.push(url);
 
-  const invalidFile = files.find(file =>
+    const wrapper = document.createElement('div');
+    wrapper.className = 'photo-preview-item';
+
+    const img = document.createElement('img');
+    img.src = url;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.className = 'photo-remove';
+
+    remove.addEventListener('click', () => {
+      selectedBusinessPhotos.splice(index, 1);
+      renderBusinessPhotos();
+    });
+
+    wrapper.appendChild(img);
+    wrapper.appendChild(remove);
+    businessPhotoPreview.appendChild(wrapper);
+  });
+
+  businessPhotoMessage.textContent =
+    'Выбрано фотографий: ' + selectedBusinessPhotos.length + ' из 10.';
+}
+
+businessPhotos.addEventListener('change', () => {
+  const newFiles = Array.from(businessPhotos.files);
+
+  const invalidFile = newFiles.find(file =>
     !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
     file.size > 5 * 1024 * 1024
   );
 
   if (invalidFile) {
-    businessPhotos.value = '';
     businessPhotoMessage.textContent =
-      'Используй JPG, PNG или WEBP. Размер одного фото — до 5 МБ.';
+      'Используй JPG, PNG или WEBP до 5 МБ.';
+    businessPhotos.value = '';
     return;
   }
 
-  files.forEach(file => {
-    const url = URL.createObjectURL(file);
-    photoPreviewUrls.push(url);
+  if (selectedBusinessPhotos.length + newFiles.length > 10) {
+    businessPhotoMessage.textContent =
+      'Можно выбрать максимум 10 фотографий.';
+    businessPhotos.value = '';
+    return;
+  }
 
-    const img = document.createElement('img');
-    img.src = url;
-    img.alt = 'Фото бизнеса';
+  selectedBusinessPhotos.push(...newFiles);
+  businessPhotos.value = '';
 
-    businessPhotoPreview.appendChild(img);
-  });
+  renderBusinessPhotos();
+});
 
   businessPhotoMessage.textContent =
     files.length
