@@ -1881,6 +1881,44 @@ businessPhotos.addEventListener('change', () => {
 });
 
 
+/* Загрузка фотографий бизнеса в Supabase Storage */
+
+async function uploadBusinessPhotos() {
+  const uploadedImages = [];
+
+  for (const file of selectedBusinessPhotos) {
+    const extension = file.type === 'image/jpeg' ? 'jpg'
+      : file.type === 'image/png' ? 'png'
+      : 'webp';
+
+    const fileName =
+      currentUser.id + '/' +
+      Date.now() + '-' +
+      Math.random().toString(36).slice(2) +
+      '.' + extension;
+
+    const { error } = await supabase.storage
+      .from('business-photos')
+      .upload(fileName, file, {
+        contentType: file.type,
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    const { data } = supabase.storage
+      .from('business-photos')
+      .getPublicUrl(fileName);
+
+    uploadedImages.push(data.publicUrl);
+  }
+
+  return uploadedImages;
+}
+
 /* Навигация */
 
 document.querySelectorAll('.nav-item').forEach(button => {
