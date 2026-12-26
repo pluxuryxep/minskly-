@@ -1919,6 +1919,83 @@ async function uploadBusinessPhotos() {
   return uploadedImages;
 }
 
+/* Отправка бизнеса на модерацию */
+
+const businessSend = document.getElementById('businessSend');
+const businessMessage = document.getElementById('businessMessage');
+
+businessSend.addEventListener('click', async () => {
+  if (!currentUser) {
+    businessMessage.textContent = 'Сначала войди в аккаунт.';
+    return;
+  }
+
+  const name = document.getElementById('businessName').value.trim();
+  const category = document.getElementById('businessCategory').value;
+  const description = document.getElementById('businessDescription').value.trim();
+  const address = document.getElementById('businessAddress').value.trim();
+  const phone = document.getElementById('businessPhone').value.trim();
+  const instagram = document.getElementById('businessInstagram').value.trim();
+
+  if (!name || !category || !address) {
+    businessMessage.textContent =
+      'Заполни название, категорию и адрес или район.';
+    return;
+  }
+
+  businessSend.disabled = true;
+  businessSend.textContent = 'Отправляем...';
+  businessMessage.textContent = 'Загружаем фотографии...';
+
+  try {
+    const imageUrls = await uploadBusinessPhotos();
+
+    businessMessage.textContent = 'Сохраняем заявку...';
+
+    const { error } = await supabase
+      .from('businesses')
+      .insert({
+        owner_id: currentUser.id,
+        name: name,
+        category: category,
+        description: description || null,
+        address: address,
+        latitude: null,
+        longitude: null,
+        phone: phone || null,
+        instagram: instagram || null,
+        image_url: imageUrls[0] || null,
+        images: imageUrls,
+        status: 'pending'
+      });
+
+    if (error) throw error;
+
+    document.getElementById('businessName').value = '';
+    document.getElementById('businessDescription').value = '';
+    document.getElementById('businessAddress').value = '';
+    document.getElementById('businessPhone').value = '';
+    document.getElementById('businessInstagram').value = '';
+    document.getElementById('businessCategory').selectedIndex = 0;
+
+    selectedBusinessPhotos = [];
+    renderBusinessPhotos();
+
+    businessMessage.textContent =
+      'Заявка успешно отправлена на модерацию!';
+
+    businessPanel.classList.remove('open');
+    showToast('Заявка отправлена на модерацию!');
+
+  } catch (error) {
+    console.error('Ошибка отправки бизнеса:', error);
+    businessMessage.textContent = 'Ошибка: ' + error.message;
+  } finally {
+    businessSend.disabled = false;
+    businessSend.textContent = 'Отправить на модерацию';
+  }
+});
+
 /* Навигация */
 
 document.querySelectorAll('.nav-item').forEach(button => {
